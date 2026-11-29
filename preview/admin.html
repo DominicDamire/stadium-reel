@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Stadium admin</title>
+<!-- Admin web page (docs/admin-commands.md «Admin web page»). Not linked from anywhere. Every button = one admin command; the logic is admin.js -->
+<style>
+  :root{--bg:#0b0e14;--card:#141925;--line:#ffffff1c;--ink:#eef1f6;--mute:#9aa3b2;--acc:#3d8bff;--bad:#ff6b6b;--ok:#4cd28a;--r:12px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  body{padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+  header h1{flex:1;margin:0;font-size:17px}
+  main{max-width:760px;margin:0 auto}
+  .grid{display:grid;gap:12px;margin-top:12px}
+  .grid>*{min-width:0}
+  @media (min-width:900px){main{max-width:1100px}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  h2{margin:0 0 10px;font-size:15px}
+  form,.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  input,select,textarea,button{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:#0e121b;min-height:44px;padding:8px 10px}
+  input,select{flex:1 1 140px;min-width:0}
+  textarea{width:100%;resize:vertical}
+  button{background:var(--acc);border-color:transparent;color:#fff;font-weight:600;padding:8px 14px;cursor:pointer}
+  button.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  button.danger{background:#b3261e}
+  button:disabled{opacity:.5}
+  label{font-size:13px;color:var(--mute);display:block;margin:0 0 4px}
+  .out{font-size:14px;margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+  .out.err{color:var(--bad)} .out.ok{color:var(--ok)}
+  .mute{color:var(--mute);font-size:13px}
+  .tbl{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{position:sticky;top:0;background:var(--card)}
+  #signin,#choose{max-width:420px;margin:24px auto}
+  #signin input,#choose input{flex:1 1 100%}
+  #signin button,#choose button{flex:1 1 100%}
+  #signin label,#choose label{flex:1 1 100%;margin:4px 0 -4px}
+  #first{width:100%;margin-top:16px}
+  #setupbox{margin-top:12px}
+  .code{font:600 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;margin:6px 0}
+  dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);width:min(92vw,420px)}
+  dialog::backdrop{background:#000a}
+  .tabs{display:flex;gap:8px;margin-top:12px}
+  .tabs button[aria-selected="true"]{background:var(--acc);color:#fff}
+  .tabs button[aria-selected="false"]{background:transparent;border-color:var(--line);color:var(--ink)}
+  #shot{display:block}
+  .chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px}
+  .chk label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:14px;min-height:32px}
+  .chk input{flex:none;min-height:0;width:18px;height:18px}
+  .fld{flex:1 1 140px;min-width:0}
+  .fld>select,.fld>input{width:100%}
+  #shoturl{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0e121b;border:1px solid var(--line);border-radius:10px;padding:8px}
+  #stars td:first-child{width:32px}
+  #cprev{width:128px;height:128px;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/16px 16px;object-fit:contain}
+  [hidden]{display:none!important}
+  /* fan votes (admin-fan.js) */
+  .dq,.bn{border-top:1px solid var(--line);padding:10px 0}
+  .dq p,.bn p{margin:0 0 6px}
+  .dq-q,.bn-t{font-weight:600;font-size:16px;word-break:break-word}
+  .dq-o{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+  .dq-o i{position:absolute;inset:0 auto 0 0;background:#3d8bff33}
+  .dq-o span,.dq-o b{position:relative;min-width:0;overflow-wrap:anywhere}
+  .dq-o b{white-space:nowrap;font-weight:500;color:var(--mute)}
+  .dq-o.win{border-color:var(--ok)}
+  .bn[data-st=approved] .bn-t{color:var(--ok)}
+  .bn[data-st=rejected] .bn-t,.bn[data-st=down] .bn-t{color:var(--mute);text-decoration:line-through}
+</style>
+</head>
+<body>
+<header><h1 data-i="title">Stadium admin</h1><button class="ghost" id="lang" type="button" aria-label="Language">RU</button><button class="ghost" id="out" type="button" data-i="signout" hidden>Sign out</button></header>
+<main>
+  <section id="signin" hidden>
+    <h2 data-i="signin">Sign in</h2>
+    <form data-f="login">
+      <label for="u" data-i="user">Instagram username</label><input id="u" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="p" data-i="pass">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required minlength="12">
+      <button data-i="signin">Sign in</button>
+    </form>
+    <p class="out" data-o="login"></p>
+    <button type="button" class="ghost" id="first" data-i="first" aria-expanded="false" aria-controls="setupbox">First time? Set up your password</button>
+    <div id="setupbox" hidden>
+      <p class="mute" data-i="setuphint">Enter your username and the setup code an admin sent you.</p>
+      <form data-f="setup">
+        <label for="su" data-i="user">Instagram username</label><input id="su" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="sc" data-i="code">Setup code</label><input id="sc" name="code" placeholder="K7M2-9QXP" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required maxlength="12">
+        <button data-i="continue">Continue</button>
+      </form>
+      <p class="out" data-o="setup"></p>
+    </div>
+  </section>
+  <!-- after a right setup code: the password has to be chosen before anything else (no way round it: there is no session until it is saved) -->
+  <section id="choose" hidden>
+    <h2 data-i="choose">Choose your password</h2>
+    <p class="mute" data-o="choosewho"></p>
+    <form data-f="choose">
+      <input name="username" autocomplete="username" hidden>
+      <label for="n1" data-i="newpw">New password (12+ characters)</label><input id="n1" name="new" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="n2" data-i="againpw">New password again</label><input id="n2" name="again" type="password" autocomplete="new-password" minlength="12" required>
+      <button data-i="savepw">Save and sign in</button>
+    </form>
+    <p class="out" data-o="choose"></p>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" hidden><button type="button" role="tab" data-tab="dash" aria-selected="true" data-i="tab.admin">Admin</button><button type="button" role="tab" data-tab="studio" aria-selected="false" data-i="tab.studio">Video studio</button><button type="button" role="tab" data-tab="look" aria-selected="false">Stadium look</button></div>
+  <div id="dash" hidden>
+    <div class="grid">
+      <section class="wide" id="me">
+        <h2 data-i="me">Me</h2>
+        <p class="out" data-o="whoami"></p>
+        <form data-f="password" autocomplete="on">
+          <input name="username" autocomplete="username" hidden>
+          <input name="old" type="password" autocomplete="current-password" required data-ph="oldpw" placeholder="Current password">
+          <input name="new" type="password" autocomplete="new-password" minlength="12" required data-ph="newpw" placeholder="New password (12+ characters)">
+          <input name="again" type="password" autocomplete="new-password" minlength="12" required data-ph="againpw" placeholder="New password again">
+          <button data-i="changepw">Change password</button>
+        </form>
+        <p class="out" data-o="password"></p>
+      </section>
+
+      <section>
+        <h2 data-i="addfan">Add a fan</h2>
+        <form data-f="add"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><select name="club" data-clubs></select><button data-i="add">Add</button></form>
+        <div data-o="add"></div>
+      </section>
+
+      <section id="sec-fanlink">
+        <h2 data-i="fanlink">Fan login link</h2>
+        <form data-f="fanlink"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><button data-i="makelink">Make link</button></form>
+        <div data-o="fanlink"></div>
+      </section>
+
+      <section>
+        <h2 data-i="derby">New derby</h2>
+        <form data-f="battle"><select name="home" data-clubs></select><select name="away" data-clubs="1"></select>
+          <input name="media" data-ph="media" placeholder="Reel media id (optional)" autocomplete="off"><input name="ends" type="datetime-local" required aria-label="Kick-off"><button data-i="create">Create</button></form>
+        <p class="out" data-o="battle"></p>
+      </section>
+
+      <section class="wide">
+        <h2><span data-i="fans">Fans</span> <span class="mute" data-o="count"></span></h2>
+        <div class="row"><input type="search" id="q" data-ph="search" placeholder="Search @username or club" autocomplete="off"><button class="ghost" type="button" id="reload" data-i="reload">Reload</button></div>
+        <div class="tbl"><table><thead><tr><th>#</th><th data-i="th.user">User</th><th data-i="th.club">Club</th><th data-i="th.seat">Seat</th><th data-i="th.level">Level</th><th data-i="th.photo">Photo</th></tr></thead><tbody id="fans"></tbody></table></div>
+      </section>
+
+      <section id="sec-remove">
+        <h2 data-i="remove">Remove a fan</h2>
+        <form data-f="remove"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><button class="danger" data-i="remove.btn">Remove…</button></form>
+        <p class="out" data-o="remove"></p>
+      </section>
+
+      <section>
+        <h2 data-i="seat">Move seat</h2>
+        <form data-f="seat"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><input name="seat" type="number" min="0" max="199999" inputmode="numeric" data-ph="seatno" placeholder="Seat" required>
+          <select name="level" aria-label="Level"></select><button data-i="move">Move</button></form>
+        <p class="out" data-o="seat"></p>
+      </section>
+
+      <section id="sec-takedown">
+        <h2 data-i="takedown">Take down a photo</h2>
+        <form data-f="takedown"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><button class="danger" data-i="takedown.btn">Take down</button></form>
+        <p class="out" data-o="takedown"></p>
+      </section>
+
+      <section class="wide" id="sec-voice">
+        <h2><span data-i="vreports">Voice reports</span> <button class="ghost" type="button" id="vreload" data-i="vreload">Reload</button></h2>
+        <p class="out" data-o="voice"></p>
+        <div class="tbl"><table><tbody id="vreports"></tbody></table></div>
+      </section>
+
+      <section>
+        <h2 data-i="skip">Roles: top-10 check</h2>
+        <form data-f="skip"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><button name="skip" value="1" data-i="skip.btn">No role this month</button><button class="ghost" name="skip" value="0" data-i="unskip.btn">Undo</button></form>
+        <p class="out" data-o="skip"></p>
+      </section>
+
+      <section>
+        <h2 data-i="admins">Admins</h2>
+        <form data-f="grant"><input name="username" placeholder="@username" autocomplete="off" autocapitalize="none" required><select name="club" data-clubs aria-label="Club"></select><button data-i="grant">Add admin</button></form>
+        <p class="mute" data-i="granthint">Club counts only for a new fan. Code lost before he set his password: add him again for a new one. A lost password: Damir runs set-password @user.</p>
+        <p class="out" data-o="admins"></p>
+        <div data-o="code"></div>
+        <div class="tbl"><table><tbody id="admins"></tbody></table></div>
+      </section>
+
+      <section>
+        <h2 data-i="club">Club: «Мой состав»</h2>
+        <div class="row"><select id="club" data-clubs aria-label="Club"></select></div>
+        <p class="out" data-o="clubnow"></p>
+        <form data-f="formation"><input name="formation" placeholder="4-3-3" pattern="\d(-\d){2,3}" required autocomplete="off"><button data-i="setform">Set formation</button></form>
+        <form data-f="lock"><input name="lock" type="datetime-local" required aria-label="Lock"><button data-i="setlock">Set lock</button><button class="ghost" type="button" id="nolock" data-i="nolock">None</button></form>
+        <p class="out" data-o="club"></p>
+      </section>
+
+      <section class="wide" id="sec-cup">
+        <h2><span id="h-cup">Cup</span> <button class="ghost" type="button" id="cupreload">Reload</button></h2>
+        <p id="cupnow"></p>
+        <form data-f="cupstart"><label class="mute" id="cupfirst" for="cupfirst-i"></label><div class="row"><input id="cupfirst-i" name="first" type="datetime-local"><button id="cupgo">Start a cup</button><button class="danger" type="button" id="cupstop">Cancel the cup</button></div></form>
+        <p class="out" data-o="cup"></p>
+        <div class="tbl" style="max-height:320px"><table id="cupsched"></table></div>
+      </section>
+
+      <section class="wide">
+        <h2 data-i="roles">Roles in this club</h2>
+        <div class="row"><select id="rclub" data-clubs aria-label="Club"></select><button class="ghost" type="button" id="rload" data-i="reload">Reload</button></div>
+        <div class="tbl"><table><tbody id="roles"></tbody></table></div>
+      </section>
+
+      <!-- fan votes (admin-fan.js): daily A/B/C vote + banner queue -->
+      <section class="wide" id="daily">
+        <h2 id="h-daily">Daily vote: what do we build tomorrow?</h2>
+        <form data-f="daily"><input name="q" maxlength="140" required autocomplete="off" style="flex-basis:100%"><input name="a" maxlength="60" required autocomplete="off"><input name="b" maxlength="60" required autocomplete="off"><input name="c" maxlength="60" required autocomplete="off">
+          <input name="day" type="date"><button>Save question</button><button class="ghost" type="button" id="dreload">Reload</button></form>
+        <p class="out" data-o="daily"></p>
+        <div id="dq"></div>
+      </section>
+      <section class="wide" id="banners">
+        <h2 id="h-banners">Banner queue</h2>
+        <div class="row"><select id="bst" aria-label="Status"></select><button class="ghost" type="button" id="breload">Reload</button><button class="ghost" type="button" id="blikes">Refresh likes</button></div>
+        <p class="out" data-o="banners"></p>
+        <div id="bq"></div>
+      </section>
+    </div>
+  </div>
+  <!-- Video studio (docs/admin-commands.md §7): builds stadium links for a video; crest preview (this browser) / publish (everyone) -->
+  <div id="studio" hidden>
+    <div class="grid">
+      <section class="wide">
+        <h2 data-i="st.shot">Shot builder</h2>
+        <form id="shot" onsubmit="return false">
+          <div class="row">
+            <div class="fld"><label for="s-set" data-i="st.set">Club set</label><select id="s-set" name="set"></select></div>
+            <div class="fld"><label for="s-club" data-i="st.club">Club</label><select id="s-club" name="club" data-clubs></select></div>
+            <div class="fld"><label for="s-shot" data-i="st.kind">Shot</label><select id="s-shot" name="shot"></select></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label for="s-mosaic" data-i="st.mosaic">Mosaic image (crowd mosaic only)</label><input id="s-mosaic" name="mosaic" autocomplete="off" spellcheck="false" data-ph="st.mosaicph" placeholder="empty = the club's crest; or a name / star slug / https URL"></div>
+            <div class="fld"><label for="s-t" data-i="st.t">One frame at (seconds, reel shots)</label><input id="s-t" name="t" type="number" min="0" step="0.1" inputmode="decimal" placeholder="—"></div>
+          </div>
+          <div class="row">
+            <div class="fld"><label for="s-lang" data-i="st.lang">Language</label><select id="s-lang" name="lang"><option value="en">English</option><option value="ru">Русский</option><option value="es">Español</option><option value="pt">Português</option><option value="zh">中文</option></select></div>
+            <div class="fld"><label for="s-frame" data-i="st.frame">Frame</label><select id="s-frame" name="frame"><option value="9x16">9:16</option><option value="16x9">16:9</option><option value="1x1">1:1</option><option value="tab" data-i="st.tab">New tab</option></select></div>
+            <div class="fld"><label for="s-crowd" data-i="st.crowd">Crowd</label><select id="s-crowd" name="crowd"><option value="" data-i="st.default">Default</option><option value="calm" data-i="st.calm">Calm</option><option value="lively" data-i="st.lively">Lively</option></select></div>
+          </div>
+          <div class="chk">
+            <label><input type="checkbox" name="players" checked><span data-i="st.players">Footballers</span></label>
+            <label><input type="checkbox" name="celebs" checked><span data-i="st.celebs">Celebrities</span></label>
+            <label><input type="checkbox" name="legends" checked><span data-i="st.legends">Legends</span></label>
+            <label><input type="checkbox" name="boards" checked><span data-i="st.boards">Ad boards</span></label>
+            <label><input type="checkbox" name="tifo" checked><span data-i="st.tifo">Tifo</span></label>
+            <label><input type="checkbox" name="flares" checked><span data-i="st.flares">Flares + fireworks</span></label>
+            <label><input type="checkbox" name="hud" checked><span data-i="st.hud">HUD</span></label>
+            <label><input type="checkbox" name="realfans" checked><span data-i="st.realfans">Real fans</span></label>
+            <label><input type="checkbox" name="hq"><span data-i="st.hq">HQ (hq=1)</span></label>
+            <label><input type="checkbox" name="crestpreview"><span data-i="st.cpv">My preview crests + score</span></label>
+          </div>
+          <div class="row">
+            <div class="fld"><label for="s-demo" data-i="st.demo">Demo fans @demo1… (this preview only)</label><input id="s-demo" name="demofans" type="number" min="0" max="500" inputmode="numeric" placeholder="0"></div>
+            <div class="fld"><label for="s-find" data-i="st.find">Fly to fan</label><input id="s-find" name="find" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@handle"></div>
+          </div>
+          <label for="starq"><span data-i="st.hide">Hide stars</span> <span class="mute" id="hidecount"></span></label>
+          <div class="row"><input type="search" id="starq" data-ph="st.starq" placeholder="Search a footballer, legend or celebrity" autocomplete="off"><button type="button" class="ghost" id="unhide" data-i="st.unhide">Show all</button></div>
+          <div class="tbl" style="max-height:260px"><table><tbody id="stars"></tbody></table></div>
+        </form>
+        <p class="out" id="shoturl"></p>
+        <div class="row"><button type="button" id="open" data-i="st.open">Open shot</button><button type="button" class="ghost" id="copylink" data-i="st.copy">Copy link</button></div>
+      </section>
+
+      <section>
+        <h2 data-i="st.crest">Change a crest</h2>
+        <div class="row"><select id="c-club" data-clubs aria-label="Club"></select></div>
+        <div class="row" style="align-items:center"><img id="cprev" alt=""><div style="flex:1 1 160px;min-width:0"><input type="file" id="c-file" accept="image/png,image/jpeg,image/webp" style="width:100%"><p class="mute" data-i="st.fileh">PNG, JPEG or WebP. It is cut to 512 px and saved as PNG (≤ 1 MB).</p></div></div>
+        <div class="row">
+          <input id="c-c1" placeholder="#rrggbb" pattern="#[0-9a-fA-F]{6}" autocomplete="off" aria-label="Colour 1" data-ph="st.c1">
+          <input id="c-c2" placeholder="#rrggbb" pattern="#[0-9a-fA-F]{6}" autocomplete="off" aria-label="Colour 2" data-ph="st.c2">
+          <input id="c-name" maxlength="32" autocomplete="off" aria-label="Display name" data-ph="st.cname" placeholder="Display name (optional)">
+        </div>
+        <div class="row"><button type="button" id="c-prev" data-i="st.preview">Preview (this browser)</button><button type="button" class="ghost" id="c-clear" data-i="st.clear">Clear preview</button></div>
+        <div class="row"><button type="button" id="c-pub" data-i="st.publish">Publish for everyone</button><button type="button" class="danger" id="c-revert" data-i="st.revert">Revert to default</button></div>
+        <p class="out" id="c-out"></p>
+        <div class="tbl"><table><tbody id="ovr"></tbody></table></div>
+      </section>
+
+      <section>
+        <h2 data-i="st.fans">Fans in a video</h2>
+        <p class="mute" data-i="st.fansh">A star out of the shot: «Hide stars» above. A real fan: remove him or take his photo down on the Admin tab.</p>
+        <div class="row"><button type="button" class="ghost" data-goto="sec-remove" data-i="remove">Remove a fan</button><button type="button" class="ghost" data-goto="sec-takedown" data-i="takedown">Take down a photo</button></div>
+      </section>
+    </div>
+  </div>
+  <!-- Stadium look (look.html): live preview + one-click switches. admin.js tab() sets aria-selected on every #tabs button; CSS shows this panel
+       for 'look', and the iframe loads only on first open (a WebGL page must not boot behind the Admin tab) -->
+  <div id="look"><style>#look{display:none;margin-top:12px}#tabs:not([hidden]):has([data-tab="look"][aria-selected="true"])~#look{display:block}#look iframe{width:100%;height:85vh;border:1px solid var(--line);border-radius:10px}</style>
+    <iframe id="look-f" title="Stadium look"></iframe>
+    <script>{ const b = document.querySelector('#tabs [data-tab="look"]'), f = document.getElementById('look-f'), go = () => { if (b.getAttribute('aria-selected') === 'true' && !f.src) f.src = 'look.html'; };
+      new MutationObserver(go).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }); go(); }</script>
+  </div>
+</main>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <p data-o="ctext"></p>
+    <input name="typed" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%">
+    <div class="row" style="margin-top:10px"><button class="ghost" value="no" data-i="cancel">Cancel</button><button class="danger" value="yes" id="cyes" disabled data-i="remove.btn">Remove</button></div>
+  </form>
+</dialog>
+<script type="module" src="js/admin.js?v=115c790"></script>
+<script type="module" src="js/admin-fan.js?v=115c790"></script>
+<script type="module" src="js/admin-cup.js?v=115c790"></script>
+</body>
+</html>
