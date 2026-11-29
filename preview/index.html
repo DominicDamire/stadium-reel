@@ -9,7 +9,7 @@
 <title>Intergalactic Stadium</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
-<link rel="preload" as="script" crossorigin href="js/main.js?v=51512a1">
+<link rel="preload" as="script" crossorigin href="js/main.js?v=ffe7282">
 <link rel="preload" as="script" crossorigin href="js/c-776FNUEL.js">
 <link rel="preload" as="script" crossorigin href="js/c-5Z2LRC2R.js">
 <link rel="preload" as="script" crossorigin href="js/c-IP5LVRP5.js">
@@ -24,8 +24,8 @@
   #panel small{display:block;margin-top:8px;opacity:.6}
   #panel{z-index:11}
 </style>
-<link rel="stylesheet" href="hud.css?v=51512a1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="join.css?v=51512a1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="hud.css?v=ffe7282" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="join.css?v=ffe7282" media="print" onload="this.media='all'">
 </head>
 <body>
 <!--LOADER-->
@@ -132,22 +132,22 @@ const ease=u=>1-Math.pow(1-u,3),draw=(now,p)=>{
   for(let i=nf-1;i>=0&&now-order[i].t0<POP;i--){const s=order[i],u=Math.max(0,(now-s.t0)/POP),r=RAD*(u<.55?1.35*ease(u/.55):1.35-.35*ease((u-.55)/.45));
     cx.fillStyle=PAL[s.c];cx.beginPath();cx.arc(s.x,s.y,Math.max(.01,r),0,TAU);cx.fill();cx.strokeStyle=PAL[s.c];cx.globalAlpha=.6*(1-u);cx.lineWidth=.45;cx.beginPath();cx.arc(s.x,s.y,RAD*(1+1.6*u),0,TAU);cx.stroke();cx.globalAlpha=1}
   text(v);if(v!=shown){shown=v;port.postMessage({v})}}};
-let t0=0,last=0,ng=0,mx=0;   // ng / mx: this loop's own frame gaps > 50 ms (perf check: window.__bootLoop)
-const tick=now=>{if(!t0)t0=last=now;const g=now-last;if(g>50){ng++;mx=Math.max(mx,g)}const dt=Math.min(100,g);last=now;
+let t0=0,last=0,ng=0,mx=0;const ga=[];   // ng / mx / ga: this loop's own frame gaps > 50 ms (perf check: window.__bootLoop; ga = [ms since page start, gap] of the first 8)
+const tick=now=>{if(!t0)t0=last=now;const g=now-last;if(g>50){ng++;mx=Math.max(mx,g);if(ga.length<8)ga.push([Math.round(performance.timeOrigin+last-o.t0),Math.round(g)])}const dt=Math.min(100,g);last=now;
   step(now-t0,dt);draw(now,cu);
   if(cu==1&&!full)full=now;
-  if(full&&now-full>HOLD){port.postMessage({end:[ng,Math.round(mx)]});return}
+  if(full&&now-full>HOLD){port.postMessage({end:[ng,Math.round(mx)],ga});return}
   raf(tick)};
 port.onmessage=e=>{const m=e.data;if(m.s)layout(...m.s);if(m.p){tg=Math.max(tg,m.p[0]);nB=m.p[1];done=m.p[2]}};
 layout(...o.s);raf(tick)}
 
-const cv=$('bc'),o={P,rm,tx:d[0].toUpperCase(),s:[innerWidth,innerHeight,devicePixelRatio||1]};let wk=null,pm;
+const cv=$('bc'),o={P,rm,tx:d[0].toUpperCase(),s:[innerWidth,innerHeight,devicePixelRatio||1],t0:performance.timeOrigin};let wk=null,pm;
 try{if(!new OffscreenCanvas(1,1).getContext('2d').roundRect||!cv.transferControlToOffscreen)throw 0;
   wk=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>{onmessage=null;('+run+')(e.data.c,self,e.data.o)}'],{type:'text/javascript'})));
   const oc=cv.transferControlToOffscreen();wk.postMessage({c:oc,o},[oc]);pm=wk}
 catch(e){if(wk)wk.terminate();wk=null;const ch=new MessageChannel();o.rm=true;run(cv,ch.port2,o);pm=ch.port1}
-let ended=0,dt0=0;const fin=g=>{if(ended)return;ended=1;window.__bootLoop={gaps:g,worker:!!wk};b.classList.add('d');setTimeout(()=>{b.remove();if(wk)wk.terminate()},950)};
-pm.onmessage=e=>{const m=e.data;if(m.v!=null){$('bn').textContent=m.v;$('bpb').setAttribute('aria-valuenow',m.v)}if(m.end)fin(m.end)};
+let ended=0,dt0=0;const fin=(g,ga)=>{if(ended)return;ended=1;window.__bootLoop={gaps:g,worker:!!wk,at:ga||[]};b.classList.add('d');setTimeout(()=>{b.remove();if(wk)wk.terminate()},950)};
+pm.onmessage=e=>{const m=e.data;if(m.v!=null){$('bn').textContent=m.v;$('bpb').setAttribute('aria-valuenow',m.v)}if(m.end)fin(m.end,m.ga)};
 addEventListener('resize',()=>{if(innerWidth&&innerHeight)pm.postMessage({s:[innerWidth,innerHeight,devicePixelRatio||1]})});
 
 // ---- main-thread side: scene-ready detection + progress feed (only messages; nothing here draws) ----
@@ -186,7 +186,7 @@ window.__gfx = window.__gfxLevel !== 'off';</script>
   m.textContent = JSON.stringify({ imports: { three: base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
   document.head.append(m);
   for (const s of ['main', 'join', 'sound', 'tiermap', 'editor']) {
-    const e = document.createElement('script'); e.type = 'module'; e.async = false; e.src = 'js/' + s + '.js?v=51512a1'; document.body.append(e);
+    const e = document.createElement('script'); e.type = 'module'; e.async = false; e.src = 'js/' + s + '.js?v=ffe7282'; document.body.append(e);
   }
 })();
 </script>
