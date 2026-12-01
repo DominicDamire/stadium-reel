@@ -7,9 +7,8 @@
 <link rel="preload" as="image" href="assets/tex/earth/earth-day.jpg" crossorigin fetchpriority="high">   <!-- fix62: Earth is in the opening shot; fetch its maps FIRST (crossorigin = three's TextureLoader img, so the preload is reused) -->
 <link rel="preload" as="image" href="assets/tex/earth/earth-clouds.jpg" crossorigin fetchpriority="high">
 <title>Intergalactic Stadium</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="./vendor/three/build/three.module.js" crossorigin>
-<link rel="preload" as="script" crossorigin href="js/main.js?v=ed81f424">
+<link rel="preload" as="script" crossorigin href="js/main.js?v=1fd08635">
 <link rel="preload" as="script" crossorigin href="js/c-ZE7JC2KT.js">
 <link rel="preload" as="script" crossorigin href="js/c-5Z2LRC2R.js">
 <link rel="preload" as="script" crossorigin href="js/c-OV4FKTKW.js">
@@ -24,8 +23,8 @@
   #panel small{display:block;margin-top:8px;opacity:.6}
   #panel{z-index:11}
 </style>
-<link rel="stylesheet" href="hud.css?v=ed81f424" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="join.css?v=ed81f424" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="hud.css?v=1fd08635" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="join.css?v=1fd08635" media="print" onload="this.media='all'">
 </head>
 <body>
 <!--LOADER-->
@@ -173,9 +172,9 @@ window.__gfxLevel = 'off'; if (!/[?&]reel=1(&|$)/.test(location.search)) { let s
   s = v === '1' ? 'full' : v === 'lite' ? 'lite' : v === '0' ? 'off' : 'lite'; } window.__gfxLevel = s; }
 window.__gfx = window.__gfxLevel !== 'off';</script>
 <script>
-// Boot: pick a working CDN for three.js (jsdelivr, else unpkg), then install the import map and start the app modules in order.
+// Boot: load three.js from ./vendor/three/, then install the import map and start the app modules in order.
 (async () => {
-  const CDN = ['./vendor/three/', 'https://unpkg.com/three@0.160.0/'];
+  const CDN = ['./vendor/three/'];
   let base = null;
   for (let tries = 0; tries < 4 && !base; tries++) {
     for (const c of CDN) { try { await import(c + 'build/three.module.js'); base = c; break; } catch (e) { /* next CDN */ } }
@@ -186,7 +185,7 @@ window.__gfx = window.__gfxLevel !== 'off';</script>
   m.textContent = JSON.stringify({ imports: { three: base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
   document.head.append(m);
   for (const s of ['main', 'join', 'sound', 'tiermap', 'editor']) {
-    const e = document.createElement('script'); e.type = 'module'; e.async = false; e.src = 'js/' + s + '.js?v=ed81f424'; document.body.append(e);
+    const e = document.createElement('script'); e.type = 'module'; e.async = false; e.src = 'js/' + s + '.js?v=1fd08635'; document.body.append(e);
   }
 })();
 </script>
