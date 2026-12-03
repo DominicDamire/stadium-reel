@@ -1672,6 +1672,15 @@
     "#FDFDFE",
     "#21257A"
    ]
+  },
+  {
+   "club": "Hapoel Tel Aviv",
+   "slug": "hapoel-tel-aviv",
+   "file": "assets/crests/hapoel-tel-aviv.webp",
+   "source_url": "https://upload.wikimedia.org/wikipedia/en/5/55/Hapoel_Tel_Aviv_F.C._logo.svg",
+   "wiki_file_page": "https://en.wikipedia.org/wiki/File:Hapoel_Tel_Aviv_F.C._logo.svg",
+   "license_note": "Fair use (non-free logo, en.wikipedia fair-use file)",
+   "bytes": 16426
   }
  ],
  "retired_note": "Clubs dropped from config.js CLUBS for the English-first launch (2026-11-10): the files stay in assets/crests, nothing loads them (main.js / reel-fx.js / shirt.js read crests only).",
