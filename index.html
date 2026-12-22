@@ -4,190 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="assets/tex/earth/earth-day.jpg" crossorigin fetchpriority="high">   <!-- fix62: Earth is in the opening shot; fetch its maps FIRST (crossorigin = three's TextureLoader img, so the preload is reused) -->
-<link rel="preload" as="image" href="assets/tex/earth/earth-clouds.jpg" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="assets/tex/earth/earth-day.jpg" crossorigin fetchpriority="high" media="not all and (pointer: coarse)">   
+<link rel="preload" as="image" href="assets/tex/earth/earth-clouds.jpg" crossorigin fetchpriority="high" media="not all and (pointer: coarse)">
+<link rel="preload" as="image" href="assets/tex/earth/earth-day-1024.jpg" crossorigin media="(pointer: coarse)">   
+<link rel="preload" as="image" href="assets/tex/earth/earth-clouds.jpg" crossorigin media="(pointer: coarse)">
+<link rel="preload" as="image" href="assets/poster/overview-port.webp" fetchpriority="high" media="(orientation: portrait)"><link rel="preload" as="image" href="assets/poster/overview-land.webp" fetchpriority="high" media="(orientation: landscape)">   
+<link rel="modulepreload" href="./vendor/three/build/three.module.min.js" crossorigin>   
+<link rel="preload" as="script" crossorigin href="js/main.js?v=d0d8707c">
 <title>Intergalactic Stadium</title>
-<link rel="modulepreload" href="./vendor/three/build/three.module.js" crossorigin>
-<link rel="preload" as="script" crossorigin href="js/main.js?v=e1d37c74">
-<link rel="preload" as="script" crossorigin href="js/c-QDRQCHDV.js">
-<link rel="preload" as="script" crossorigin href="js/c-QWFRTQOO.js">
-<link rel="preload" as="script" crossorigin href="js/c-4KYBOGET.js">
-<style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden}
-  canvas{display:block;width:100%;height:100%;touch-action:none}
-  #dbg{margin-top:8px;font:11px/1.4 monospace;color:#7dffa0;white-space:pre-wrap}
-  #panel{position:fixed;top:10px;left:10px;width:270px;padding:10px 12px;background:rgba(8,10,16,.82);backdrop-filter:blur(8px);color:#fff;font:12px/1.4 -apple-system,Arial;border-radius:10px;border:1px solid #ffffff22}
-  #panel label{display:grid;grid-template-columns:1fr auto;gap:2px 6px;margin-top:8px}
-  #panel label input{grid-column:1/3}
-  #panel[hidden]{display:none}
-  #panel small{display:block;margin-top:8px;opacity:.6}
-  #panel{z-index:11}
-</style>
-<link rel="stylesheet" href="hud.css?v=e1d37c74" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="join.css?v=e1d37c74" media="print" onload="this.media='all'">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#dbg{margin-top:8px;font:11px/1.4 monospace;color:#7dffa0;white-space:pre-wrap}#panel{position:fixed;top:10px;left:10px;width:270px;padding:10px 12px;background:#080a10d1;backdrop-filter:blur(8px);color:#fff;font:12px/1.4 -apple-system,Arial;border-radius:10px;border:1px solid #ffffff22}#panel label{display:grid;grid-template-columns:1fr auto;gap:2px 6px;margin-top:8px}#panel label input{grid-column:1/3}#panel[hidden]{display:none}#panel small{display:block;margin-top:8px;opacity:.6}#panel{z-index:11}</style>
+<link rel="stylesheet" href="hud.css?v=d0d8707c" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="join.css?v=d0d8707c" media="print" onload="this.media='all'">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<link rel="modulepreload" href="js/c-H3NREV5C.js">
+<link rel="modulepreload" href="js/c-4KYBOGET.js">
+<link rel="modulepreload" href="js/c-QKOWJC5H.js">
+<link rel="modulepreload" href="js/c-U6564GGT.js">
+<link rel="modulepreload" href="js/c-INORBYSE.js">
+<link rel="modulepreload" href="js/c-QWFRTQOO.js">
+<link rel="modulepreload" href="js/c-5Z2LRC2R.js">
+<link rel="modulepreload" href="js/c-IGUG7EWO.js">
+<link rel="modulepreload" href="js/c-P6WQ7MQS.js">
+<link rel="modulepreload" href="js/c-YSBMOTBY.js">
+<link rel="modulepreload" href="js/c-JTGFK2IF.js">
+<link rel="modulepreload" href="js/c-3H3SFLOD.js">
+<link rel="modulepreload" href="js/c-CRNJFK5L.js">
+<link rel="modulepreload" href="js/c-X4YWRKZV.js">
+<link rel="modulepreload" href="js/c-AZRNPSFF.js">
 </head>
 <body>
 <!--LOADER-->
-<div id="boot" data-x="1400000">
-<style>
-#boot{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b1020;color:#F4F5F7;--f:-apple-system,Inter,Arial,sans-serif;transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
-#boot.d{opacity:0;transform:scale(1.04);pointer-events:none}
-#boot canvas{position:absolute;inset:0;width:100%;height:100%}
-#boot .c{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* the % + label are drawn on the canvas (they tick through main-thread blocks); this stays for screen readers */
-#boot .m{display:none;position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));font:500 12px/1.3 var(--f);text-align:center;color:#8d96aa;padding:0 16px}
-#boot.x .m{display:block}
-#boot .m button{font:inherit;color:#F4F5F7;background:none;border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){#boot,#boot *{animation:none!important;transition-duration:.2s!important}#boot.d{transform:none}}
-</style>
+<div id="boot" data-x="2900000">
+<style>#boot{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b1020;color:#f4f5f7;--f:-apple-system,Inter,Arial,sans-serif;transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}#boot.d{opacity:0;transform:scale(1.04);pointer-events:none}#boot canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}#boot picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}#boot.p picture img{opacity:1}#boot.p:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#070a1500 60%,#070a15d9)}#boot .c{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#boot .m{display:none;position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));font:500 12px/1.3 var(--f);text-align:center;color:#8d96aa;padding:0 16px}#boot.x .m{display:block}#boot .m{z-index:3}#boot .m button{font:inherit;color:#f4f5f7;background:none;border:0;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}@media (prefers-reduced-motion:reduce){#boot,#boot *{animation:none!important;transition-duration:.2s!important}#boot.d{transform:none}}</style>
+<picture><source media="(orientation: landscape)" srcset="assets/poster/overview-land.webp"><img id="bpz" src="assets/poster/overview-port.webp" alt="" aria-hidden="true" fetchpriority="high"></picture>
 <canvas id="bc" aria-hidden="true"></canvas>
 <div class="c" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bpb"><b id="bn">0</b>% <small id="bl"></small></div>
 <div class="m"><span id="bm2"></span> <button onclick="location.reload()" id="brt"></button></div>
-<script>
-(()=>{if(/[?&]reel=1(&|$)/.test(location.search)){document.getElementById('boot').remove();return}   // footage never shows the loader: reel.js owns rAF + clock, so its frame loop would not run
-const b=document.getElementById('boot'),$=i=>document.getElementById(i),
-T={en:['loading','Taking long…','Retry'],ru:['загрузка','Долго…','Повторить'],es:['cargando','Tarda mucho…','Reintentar'],pt:['carregando','Está demorando…','Tentar de novo'],zh:['加载中','加载较慢…','重试']};
-let L='en';try{const q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('lang'),nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]).map(x=>String(x||'').slice(0,2).toLowerCase()).find(x=>T[x]);L=T[q]?q:T[s]?s:nl||'en'}catch(e){}   // same order as i18n.js: ?lang= -> stored -> browser languages -> en
-const d=T[L];$('bl').textContent=d[0];$('bm2').textContent=d[1];$('brt').textContent=d[2];
-const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,X=+b.dataset.x;
-// ---- progress inputs (main thread): tg = real bytes seen / data-x, + boot steps (window.__bootT) + done = scene ready; the loop below turns them into the shown % ----
-let tot=0,tg=.03,done=0,ff=0,hf=0;
-const feed=n=>{tot+=n;tg=Math.max(tg,Math.min(.96,.03+.93*tot/X))};
-try{new PerformanceObserver(l=>{for(const e of l.getEntries())feed(e.encodedBodySize||e.transferSize||2e4)}).observe({type:'resource',buffered:true})}catch(e){}
-// shown %: time-based from a predicted total P (last good boot on this device, else phone 14 s / desktop 6 s), so it never sits still; real progress is a floor it catches up to smoothly
-let P=/Android|iPhone|iPad/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches?14e3:6e3;try{const v=+localStorage.getItem('bootMs');if(v>0)P=Math.min(3e4,Math.max(3e3,v*1.1))}catch(e){}window.__bootP=P;const sv=ms=>{try{localStorage.setItem('bootMs',Math.round(ms))}catch(e){}};
-
-// perf-1129 (Damir: "the loading should never lag; either the dots finish or don't do it"): main.js module eval, shader compile and the grass build block the main thread
-// for 0.3-2.7 s, so a rAF loop here froze the dots and the % mid-pop. run() is the whole loader picture (bowl, seat pops, %, label) and runs in a Worker on an
-// OffscreenCanvas: its frames reach the screen while the main thread is blocked. No OffscreenCanvas 2D (Safari < 16.4) = run() on the main thread with no pops
-// (seats appear landed): a static fill can not freeze mid-air. run() must stay self-contained: it is stringified into the worker.
-function run(cv,port,o){
-const TAU=Math.PI*2,rm=o.rm,P=o.P,TX=o.tx,HOLD=rm?150:520,POP=340;
-const mkc=()=>typeof OffscreenCanvas=='function'?new OffscreenCanvas(1,1):document.createElement('canvas');
-const raf=typeof requestAnimationFrame=='function'?f=>requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
-let tg=.03,nB=0,done=0,cu=0,shown=-1,full=0;
-const step=(t,dt)=>{if(done){cu+=(1-cu)*(1-Math.exp(-dt/110));if(cu>.996)cu=1;return}
-  // ios-load: bytes fill to 62 %, each boot step (window.__bootT: ~10, stars .. grass, compile, hqCompile) adds 3.5 %, and the bar always creeps >= 1 % per 1.5 s
-  const u=t/P,tc=u<1?.85*u*(1.3-.3*u):.85+(t-P)/1200*.01,R=Math.min(.62,.03+.95*tg/.96)+Math.min(.35,.035*nB);
-  cu=Math.min(.99,Math.max(cu+dt/15e4,tc));if(R>cu)cu+=(R-cu)*(1-Math.exp(-dt/300))};   // ponytail: creep alone 62 -> 99 takes ~55 s, the 25 s hard fallback ends it first
-
-// ---- stadium model (metres-ish): pitch 105 x 68, bowl rows are true offset curves of the pitch rectangle ----
-const PL=52.5,PW=34,SP=6.2,GAP=3,M0=9,RAD=SP*.36,tin=t=>M0+t*(3*SP+GAP),DR=tin(3)-GAP+3.4,RW=4.6;
-const pt=(o,s)=>{for(let k=0;k<8;k++){const q=k&3,nx=[1,0,-1,0][q],ny=[0,1,0,-1][q],h=q&1?PW:PL,l=q&1?PL:PW;if(s<2*l)return[nx*(h+o)+ny*(l-s),ny*(h+o)+nx*(s-l)];s-=2*l;const c=Math.PI*o/2;if(s<c){const f=q*Math.PI/2+s/o;return[nx*h-ny*l+o*Math.cos(f),ny*h+nx*l+o*Math.sin(f)]}s-=c}return[PL+o,0]};
-let sd=7;const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^(sd>>>15),1|sd);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};   // mulberry32: same crowd every load
-const PAL=['#FFD23F','#FF8A1F','#4FC3F7','#9B5DE5','#FF5FA2','#F4F5F7','#3DDC84','#FF3B30'],seats=[];
-for(let t=0;t<3;t++)for(let j=0;j<3;j++){const o=tin(t)+SP*(j+.5),P=4*(PL+PW)+TAU*o,n=Math.round(P/SP);
-  for(let i=0;i<n;i++){const[x,y]=pt(o,((i+.5+(j&1)*.5)*P/n)%P),blk=Math.floor((Math.atan2(y,x)+Math.PI)/TAU*14)+t*5;
-    seats.push({x,y,c:rnd()<.42?(blk*3)%8:Math.floor(rnd()*8),k:rnd()*.72+.28*(.5+.5*Math.sin(x*.045+2*Math.sin(y*.05))),t0:0})}}
-const N=seats.length,order=seats.slice().sort((p,q)=>p.k-q.k);let nf=0;
-
-// ---- layers: S = static (bg, bowl, pitch, empty seats, ring), G = ring glow (alpha follows progress), Z = landed seats ----
-const cx=cv.getContext('2d'),S=mkc(),G=mkc(),Z=mkc();let K=1,dp=1,W=0,ty=0,ns=0,dn=-1,M=[1,0,0,1,0,0];
-const rr=(c,o)=>c.roundRect(-PL-o,-PW-o,2*(PL+o),2*(PW+o),Math.max(0,o));
-const layout=(w,H,d)=>{if(!w||!H)return;   // stuck97: a 0 px window gave 0x0 layers and drawImage(S) threw every tick; keep the last good layers
-  W=w;dp=Math.min(3,d||1);const por=H>W,ex=PL+DR+RW,ey=PW+DR+RW,
-  sc=Math.min(3,por?Math.min((W-32)/(2*ey),H*.62/(2*ex)):Math.min(W*.8/(2*ex),(H-150)/(2*ey))),hh=(por?ex:ey)*sc,top=Math.max(16,(H-2*hh-96)/2-H*.02);
-  for(const c of[cv,S,G,Z]){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
-  K=sc*dp;const cxp=W/2*dp,cyp=(top+hh)*dp;M=por?[0,-K,K,0,cxp,cyp]:[K,0,0,K,cxp,cyp];ty=top+2*hh+22;
-  const s=S.getContext('2d'),g=G.getContext('2d');
-  let gr=s.createRadialGradient(cxp,cyp,0,cxp,cyp,Math.max(W,H)*dp*.7);gr.addColorStop(0,'#131c36');gr.addColorStop(.5,'#0b1020');gr.addColorStop(1,'#070a15');s.fillStyle=gr;s.fillRect(0,0,S.width,S.height);
-  s.setTransform(...M);
-  s.fillStyle='#090d1a';s.beginPath();rr(s,DR);s.fill();                                       // concourse under the ring
-  s.fillStyle='#05070e';s.beginPath();rr(s,tin(3)-GAP+.8);s.fill();                            // tier dividers = the dark showing between bands
-  for(let t=0;t<3;t++){s.beginPath();rr(s,tin(t)+3*SP);rr(s,tin(t));gr=s.createLinearGradient(0,-PW-tin(t+1),0,PW+tin(t+1));gr.addColorStop(0,'#18203a');gr.addColorStop(1,'#121931');s.fillStyle=gr;s.fill('evenodd')}
-  s.fillStyle='#0d1428';s.beginPath();rr(s,M0-.6);s.fill();                                    // apron
-  pitch(s);
-  s.fillStyle='#242b3e';s.beginPath();for(const p of seats){s.moveTo(p.x+RAD,p.y);s.arc(p.x,p.y,RAD,0,TAU)}s.fill();   // empty seats
-  s.lineWidth=RW;s.strokeStyle='#E10600';s.shadowColor='#E10600';s.shadowBlur=10*dp;s.beginPath();rr(s,DR);s.stroke();s.shadowBlur=0;   // the red ring: crisp core + inner highlight
-  s.lineWidth=.8;s.strokeStyle='rgba(255,130,115,.75)';s.beginPath();rr(s,DR-RW*.18);s.stroke();
-  g.setTransform(...M);g.lineWidth=RW*1.6;g.strokeStyle='rgba(225,6,0,.9)';g.shadowColor='#ff1a0d';g.shadowBlur=22*dp;g.beginPath();rr(g,DR);g.stroke();g.shadowBlur=40*dp;g.lineWidth=RW;g.stroke();
-  const z=Z.getContext('2d');z.setTransform(...M);for(let i=0;i<ns;i++)seat(z,order[i]);dn=-1;shown=-1;   // resize: re-lay the landed seats, repaint
-};
-// pitch: 18 mower passes (seams on the goal lines + halfway, as grass.js), colours = the app's turf in sRGB, floodlight sheen, white paint
-const pitch=s=>{const RX=PL+5,RY=PW+4.5,pw=105/18;let gr;s.save();s.beginPath();s.rect(-RX,-RY,2*RX,2*RY);s.clip();
-  for(let i=-1;i<19;i++){s.fillStyle=i&1?'#1f5d24':'#2a7128';s.fillRect(-PL+i*pw,-RY,pw+.05,2*RY)}
-  for(const[qx,qy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){gr=s.createRadialGradient(qx*RX,qy*RY,0,qx*RX,qy*RY,PL*1.3);gr.addColorStop(0,'rgba(255,250,225,.16)');gr.addColorStop(1,'rgba(255,250,225,0)');s.fillStyle=gr;s.fillRect(-RX,-RY,2*RX,2*RY)}
-  gr=s.createRadialGradient(0,0,PW*.6,0,0,PL*1.25);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,10,0,.32)');s.fillStyle=gr;s.fillRect(-RX,-RY,2*RX,2*RY);s.restore();
-  const am=(x,y,r,a0,da)=>{s.moveTo(x+r*Math.cos(a0),y+r*Math.sin(a0));s.arc(x,y,r,a0,a0+da)};s.strokeStyle='rgba(255,255,255,.92)';s.fillStyle='#fff';s.lineWidth=.75;s.lineJoin='round';s.beginPath();
-  s.rect(-PL,-PW,2*PL,2*PW);s.moveTo(0,-PW);s.lineTo(0,PW);s.moveTo(9.15,0);s.arc(0,0,9.15,0,TAU);
-  for(const q of[-1,1]){s.rect(q>0?PL-16.5:-PL,-20.16,16.5,40.32);s.rect(q>0?PL-5.5:-PL,-9.16,5.5,18.32);s.rect(q>0?PL:-PL-2,-3.66,2,7.32);const a=Math.acos(5.5/9.15);am(q*(PL-11),0,9.15,q>0?Math.PI-a:-a,2*a)}
-  for(const[qx,qy]of[[-1,-1],[1,-1],[-1,1],[1,1]])am(qx*PL,qy*PW,1,Math.atan2(-qy,-qx)-Math.PI/4,Math.PI/2);
-  s.stroke();s.beginPath();for(const x of[0,-PL+11,PL-11]){s.moveTo(x+.5,0);s.arc(x,0,.5,0,TAU)}s.fill()};
-// landed seats live on their own layer Z, drawn once when they land (dot + tiny sheen: a dot reads as a body, not a pixel)
-const seat=(z,s)=>{z.fillStyle=PAL[s.c];z.beginPath();z.arc(s.x,s.y,RAD,0,TAU);z.fill();z.fillStyle='rgba(255,255,255,.38)';z.beginPath();z.arc(s.x-RAD*.25,s.y+RAD*.3,RAD*.42,0,TAU);z.fill()};
-// "37%" (Oswald 46 px, red % at .46em raised .78em, 3 px apart) over "— LOADING" (11 px, .34em tracking, red 16 x 2 dash): the old DOM text, same sizes, on the canvas
-const NF=' Oswald,"Arial Narrow",Arial,sans-serif',SF='600 11px -apple-system,system-ui,Inter,Arial,sans-serif',bl=(c,f)=>{const m=c.measureText(f);return m.fontBoundingBoxAscent||0};
-const text=v=>{cx.setTransform(dp,0,0,dp,0,0);cx.textBaseline='alphabetic';
-  cx.font='700 46px'+NF;const a=bl(cx,'0')||41.6,d0=46-a-(cx.measureText('0').fontBoundingBoxDescent||9.8),y=ty+d0/2+a,n=String(v),wn=cx.measureText(n).width;
-  cx.font='700 21.16px'+NF;const wp=cx.measureText('%').width,x0=W/2-(wn+3+wp)/2;
-  cx.fillStyle='#E10600';cx.fillText('%',x0+wn+3,y-16.5);cx.font='700 46px'+NF;cx.fillStyle='#F4F5F7';cx.fillText(n,x0,y);
-  cx.font=SF;const ls=3.74;let w=26;for(const ch of TX)w+=cx.measureText(ch).width+ls;const y2=ty+56+(11-11*1.117)/2+(bl(cx,'L')||9.96);let x=W/2-w/2;
-  cx.fillStyle='#E10600';cx.fillRect(x,y2-5.35,16,2);x+=26;cx.fillStyle='#8d96aa';for(const ch of TX){cx.fillText(ch,x,y2);x+=cx.measureText(ch).width+ls}};
-const ease=u=>1-Math.pow(1-u,3),draw=(now,p)=>{
-  const n=p>=1?N:Math.min(N-1,Math.round(p*N));for(;nf<n;nf++)order[nf].t0=rm?now-POP:now;   // a few seats per frame: the smoothed progress sets the pace
-  if(ns<nf&&now-order[ns].t0>=POP){const z=Z.getContext('2d');for(;ns<nf&&now-order[ns].t0>=POP;ns++)seat(z,order[ns])}   // t0 rises with the index, so landed seats are a prefix
-  const v=p>=1?100:Math.min(99,Math.floor(p*100));
-  if(ns<nf||ns!=dn||v!=shown){dn=ns;   // repaint only when it changed: a seat landed, a pop is mid-air, or the % moved
-  cx.setTransform(1,0,0,1,0,0);cx.drawImage(S,0,0);cx.globalAlpha=.3+.4*p;cx.drawImage(G,0,0);cx.globalAlpha=1;cx.drawImage(Z,0,0);cx.setTransform(...M);
-  for(let i=nf-1;i>=0&&now-order[i].t0<POP;i--){const s=order[i],u=Math.max(0,(now-s.t0)/POP),r=RAD*(u<.55?1.35*ease(u/.55):1.35-.35*ease((u-.55)/.45));
-    cx.fillStyle=PAL[s.c];cx.beginPath();cx.arc(s.x,s.y,Math.max(.01,r),0,TAU);cx.fill();cx.strokeStyle=PAL[s.c];cx.globalAlpha=.6*(1-u);cx.lineWidth=.45;cx.beginPath();cx.arc(s.x,s.y,RAD*(1+1.6*u),0,TAU);cx.stroke();cx.globalAlpha=1}
-  text(v);if(v!=shown){shown=v;port.postMessage({v})}}};
-let t0=0,last=0,ng=0,mx=0;const ga=[];   // ng / mx / ga: this loop's own frame gaps > 50 ms (perf check: window.__bootLoop; ga = [ms since page start, gap] of the first 8)
-const tick=now=>{if(!t0)t0=last=now;const g=now-last;if(g>50){ng++;mx=Math.max(mx,g);if(ga.length<8)ga.push([Math.round(performance.timeOrigin+last-o.t0),Math.round(g)])}const dt=Math.min(100,g);last=now;
-  step(now-t0,dt);draw(now,cu);
-  if(cu==1&&!full)full=now;
-  if(full&&now-full>HOLD){port.postMessage({end:[ng,Math.round(mx)],ga});return}
-  raf(tick)};
-port.onmessage=e=>{const m=e.data;if(m.s)layout(...m.s);if(m.p){tg=Math.max(tg,m.p[0]);nB=m.p[1];done=m.p[2]}};
-layout(...o.s);raf(tick)}
-
-const cv=$('bc'),o={P,rm,tx:d[0].toUpperCase(),s:[innerWidth,innerHeight,devicePixelRatio||1],t0:performance.timeOrigin};let wk=null,pm;
-try{if(!new OffscreenCanvas(1,1).getContext('2d').roundRect||!cv.transferControlToOffscreen)throw 0;
-  wk=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>{onmessage=null;('+run+')(e.data.c,self,e.data.o)}'],{type:'text/javascript'})));
-  const oc=cv.transferControlToOffscreen();wk.postMessage({c:oc,o},[oc]);pm=wk}
-catch(e){if(wk)wk.terminate();wk=null;const ch=new MessageChannel();o.rm=true;run(cv,ch.port2,o);pm=ch.port1}
-let ended=0,dt0=0;const fin=(g,ga)=>{if(ended)return;ended=1;window.__bootLoop={gaps:g,worker:!!wk,at:ga||[]};b.classList.add('d');setTimeout(()=>{b.remove();if(wk)wk.terminate()},950)};
-pm.onmessage=e=>{const m=e.data;if(m.v!=null){$('bn').textContent=m.v;$('bpb').setAttribute('aria-valuenow',m.v)}if(m.end)fin(m.end,m.ga)};
-addEventListener('resize',()=>{if(innerWidth&&innerHeight)pm.postMessage({s:[innerWidth,innerHeight,devicePixelRatio||1]})});
-
-// ---- main-thread side: scene-ready detection + progress feed (only messages; nothing here draws) ----
-const t0=performance.now();let sent='';
-const tick=now=>{if(!b.isConnected){if(wk)wk.terminate();return}const r=window.__stadium&&window.__stadium.renderer;
-if(!done&&r&&r.info.render.frame>1){ff=ff||performance.now();const sc=window.__stadium.scene,E=sc&&sc.getObjectByName('earth');const cf=window.__stadium.crowdF,F=r.info.render.frame;const H=window.__hq;if(H&&H.ready&&!hf)hf=F;const hok=!window.__gfx||(hf&&F>hf+2)||(!H&&window.__bootT&&window.__bootT.hqLayer!=null);const why=performance.now()-ff>15e3?'15 s after first frame':cf!=null&&F>cf+1&&(!E||E.visible)&&hok?'scene ready':'';if(why){done=1;tg=1;window.__firstFrame=ff;sv(now-t0);console.log('[boot] loader done ('+why+') t='+Math.round(now))}}if(!done&&now-t0>25e3&&r){done=1;tg=1;sv(now-t0);console.warn('[boot] loader done (hard fallback 25 s, frame '+r.info.render.frame+')')}
-if(!done&&now-t0>45e3)b.classList.add('x');
-if(done&&!dt0)dt0=now;if(dt0&&now-dt0>3e3)fin([-1,0]);   // safety net: a worker that stopped drawing (lost context, throttled) never keeps the page covered
-const k=[Math.round(tg*1e3)/1e3,Object.keys(window.__bootT||{}).length,done],ks=k.join();if(ks!=sent){sent=ks;pm.postMessage({p:k})}
-requestAnimationFrame(tick)};
-window.__boot={err:m=>{$('bm2').textContent=m;b.classList.add('x')}};addEventListener('error',e=>{if(!done&&e.filename&&/\.js/.test(e.filename))window.__boot.err(d[1])});addEventListener('unhandledrejection',e=>{if(!done&&!(window.__stadium&&window.__stadium.renderer)){console.warn('[boot] unhandled',e.reason);window.__boot.err(d[1])}});requestAnimationFrame(tick)})();
-</script>
+<script>(()=>{if(/[?&]reel=1(&|$)/.test(location.search)){document.getElementById("boot").remove();return}const L=document.getElementById("boot"),k=n=>document.getElementById(n),nt={en:["loading","Taking long\u2026","Retry"],ru:["\u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430","\u0414\u043E\u043B\u0433\u043E\u2026","\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"],es:["cargando","Tarda mucho\u2026","Reintentar"],pt:["carregando","Est\xE1 demorando\u2026","Tentar de novo"],zh:["\u52A0\u8F7D\u4E2D","\u52A0\u8F7D\u8F83\u6162\u2026","\u91CD\u8BD5"]};let Pt="en";try{const n=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("lang"),P=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]).map(g=>String(g||"").slice(0,2).toLowerCase()).find(g=>nt[g]);Pt=nt[n]?n:nt[s]?s:P||"en"}catch{}const q=nt[Pt];k("bl").textContent=q[0],k("bm2").textContent=q[1],k("brt").textContent=q[2];const Nt=matchMedia("(prefers-reduced-motion:reduce)").matches,Xt=+L.dataset.x;let _t=0,N=.03,T=0,X=0,ot=0;const Yt=n=>{_t+=n,N=Math.max(N,Math.min(.96,.03+.93*_t/Xt))};try{new PerformanceObserver(n=>{for(const s of n.getEntries())Yt(s.encodedBodySize||s.transferSize||2e4)}).observe({type:"resource",buffered:!0})}catch{}let dt=/Android|iPhone|iPad/.test(navigator.userAgent)||matchMedia("(pointer:coarse)").matches?14e3:6e3;try{const n=+localStorage.getItem("bootMs");n>0&&(dt=Math.min(3e4,Math.max(3e3,n*1.1)))}catch{}window.__bootP=dt;const Tt=n=>{try{localStorage.setItem("bootMs",Math.round(n))}catch{}};function Ct(n,s,P){const g=Math.PI*2,Y=P.rm,j=P.P,$=P.tx,J=Y?150:520,C=340,K=()=>typeof OffscreenCanvas=="function"?new OffscreenCanvas(1,1):document.createElement("canvas"),Z=typeof requestAnimationFrame=="function"?t=>requestAnimationFrame(t):t=>setTimeout(()=>t(performance.now()),16);let mt=.03,At=0,Bt=0,S=0,R=-1,it=0;const $t=(t,e)=>{if(Bt){S+=(1-S)*(1-Math.exp(-e/(W?25:110))),S>.996&&(S=1);return}const r=t/j,h=r<1?.85*r*(1.3-.3*r):.85+(t-j)/1200*.01,l=Math.min(.62,.03+.95*mt/.96)+Math.min(.35,.035*At);S=Math.min(.99,Math.max(S+e/15e4,h)),l>S&&(S+=(l-S)*(1-Math.exp(-e/300)))},f=52.5,p=34,Q=6.2,gt=3,Lt=9,A=Q*.36,I=t=>Lt+t*(3*Q+gt),G=I(3)-gt+3.4,U=4.6,Jt=(t,e)=>{for(let r=0;r<8;r++){const h=r&3,l=[1,0,-1,0][h],d=[0,1,0,-1][h],a=h&1?p:f,c=h&1?f:p;if(e<2*c)return[l*(a+t)+d*(c-e),d*(a+t)+l*(e-c)];e-=2*c;const w=Math.PI*t/2;if(e<w){const M=h*Math.PI/2+e/t;return[l*a-d*c+t*Math.cos(M),d*a+l*c+t*Math.sin(M)]}e-=w}return[f+t,0]};let V=7;const ut=()=>{V=V+1831565813|0;let t=Math.imul(V^V>>>15,1|V);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296},pt=["#FFD23F","#FF8A1F","#4FC3F7","#9B5DE5","#FF5FA2","#F4F5F7","#3DDC84","#FF3B30"],lt=[];for(let t=0;t<3;t++)for(let e=0;e<3;e++){const r=I(t)+Q*(e+.5),h=4*(f+p)+g*r,l=Math.round(h/Q);for(let d=0;d<l;d++){const[a,c]=Jt(r,(d+.5+(e&1)*.5)*h/l%h),w=Math.floor((Math.atan2(c,a)+Math.PI)/g*14)+t*5;lt.push({x:a,y:c,c:ut()<.42?w*3%8:Math.floor(ut()*8),k:ut()*.72+.28*(.5+.5*Math.sin(a*.045+2*Math.sin(c*.05))),t0:0})}}const Mt=lt.length,E=lt.slice().sort((t,e)=>t.k-e.k);let O=0;const i=n.getContext("2d"),z=K(),st=K(),H=K();let tt=1,x=1,F=0,It=0,W=0,Et=0,_=0,wt=-1,et=[1,0,0,1,0,0];const B=(t,e)=>t.roundRect(-f-e,-p-e,2*(f+e),2*(p+e),Math.max(0,e)),Ot=(t,e,r)=>{if(!t||!e)return;F=t,It=e,x=Math.min(3,r||1);const h=e>F,l=f+G+U,d=p+G+U,a=Math.min(3,h?Math.min((F-32)/(2*d),e*.62/(2*l)):Math.min(F*.8/(2*l),(e-150)/(2*d))),c=(h?l:d)*a,w=Math.max(16,(e-2*c-96)/2-e*.02);if(n.width=Math.round(F*x),n.height=Math.round(e*x),W){R=-1;return}for(const m of[z,st,H])m.width=n.width,m.height=n.height;tt=a*x;const M=F/2*x,v=(w+c)*x;et=h?[0,-tt,tt,0,M,v]:[tt,0,0,tt,M,v],Et=w+2*c+22;const o=z.getContext("2d"),u=st.getContext("2d");let b=o.createRadialGradient(M,v,0,M,v,Math.max(F,e)*x*.7);b.addColorStop(0,"#131c36"),b.addColorStop(.5,"#0b1020"),b.addColorStop(1,"#070a15"),o.fillStyle=b,o.fillRect(0,0,z.width,z.height),o.setTransform(...et),o.fillStyle="#090d1a",o.beginPath(),B(o,G),o.fill(),o.fillStyle="#05070e",o.beginPath(),B(o,I(3)-gt+.8),o.fill();for(let m=0;m<3;m++)o.beginPath(),B(o,I(m)+3*Q),B(o,I(m)),b=o.createLinearGradient(0,-p-I(m+1),0,p+I(m+1)),b.addColorStop(0,"#18203a"),b.addColorStop(1,"#121931"),o.fillStyle=b,o.fill("evenodd");o.fillStyle="#0d1428",o.beginPath(),B(o,Lt-.6),o.fill(),Kt(o),o.fillStyle="#242b3e",o.beginPath();for(const m of lt)o.moveTo(m.x+A,m.y),o.arc(m.x,m.y,A,0,g);o.fill(),o.lineWidth=U,o.strokeStyle="#E10600",o.shadowColor="#E10600",o.shadowBlur=10*x,o.beginPath(),B(o,G),o.stroke(),o.shadowBlur=0,o.lineWidth=.8,o.strokeStyle="rgba(255,130,115,.75)",o.beginPath(),B(o,G-U*.18),o.stroke(),u.setTransform(...et),u.lineWidth=U*1.6,u.strokeStyle="rgba(225,6,0,.9)",u.shadowColor="#ff1a0d",u.shadowBlur=22*x,u.beginPath(),B(u,G),u.stroke(),u.shadowBlur=40*x,u.lineWidth=U,u.stroke();const zt=H.getContext("2d");zt.setTransform(...et);for(let m=0;m<_;m++)Wt(zt,E[m]);wt=-1,R=-1},Kt=t=>{const e=f+5,r=p+4.5,h=105/18;let l;t.save(),t.beginPath(),t.rect(-e,-r,2*e,2*r),t.clip();for(let a=-1;a<19;a++)t.fillStyle=a&1?"#1f5d24":"#2a7128",t.fillRect(-f+a*h,-r,h+.05,2*r);for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])l=t.createRadialGradient(a*e,c*r,0,a*e,c*r,f*1.3),l.addColorStop(0,"rgba(255,250,225,.16)"),l.addColorStop(1,"rgba(255,250,225,0)"),t.fillStyle=l,t.fillRect(-e,-r,2*e,2*r);l=t.createRadialGradient(0,0,p*.6,0,0,f*1.25),l.addColorStop(0,"rgba(0,0,0,0)"),l.addColorStop(1,"rgba(0,10,0,.32)"),t.fillStyle=l,t.fillRect(-e,-r,2*e,2*r),t.restore();const d=(a,c,w,M,v)=>{t.moveTo(a+w*Math.cos(M),c+w*Math.sin(M)),t.arc(a,c,w,M,M+v)};t.strokeStyle="rgba(255,255,255,.92)",t.fillStyle="#fff",t.lineWidth=.75,t.lineJoin="round",t.beginPath(),t.rect(-f,-p,2*f,2*p),t.moveTo(0,-p),t.lineTo(0,p),t.moveTo(9.15,0),t.arc(0,0,9.15,0,g);for(const a of[-1,1]){t.rect(a>0?f-16.5:-f,-20.16,16.5,40.32),t.rect(a>0?f-5.5:-f,-9.16,5.5,18.32),t.rect(a>0?f:-f-2,-3.66,2,7.32);const c=Math.acos(5.5/9.15);d(a*(f-11),0,9.15,a>0?Math.PI-c:-c,2*c)}for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])d(a*f,c*p,1,Math.atan2(-c,-a)-Math.PI/4,Math.PI/2);t.stroke(),t.beginPath();for(const a of[0,-f+11,f-11])t.moveTo(a+.5,0),t.arc(a,0,.5,0,g);t.fill()},Wt=(t,e)=>{t.fillStyle=pt[e.c],t.beginPath(),t.arc(e.x,e.y,A,0,g),t.fill(),t.fillStyle="rgba(255,255,255,.38)",t.beginPath(),t.arc(e.x-A*.25,e.y+A*.3,A*.42,0,g),t.fill()},bt=' Oswald,"Arial Narrow",Arial,sans-serif',Zt="600 11px -apple-system,system-ui,Inter,Arial,sans-serif",qt=(t,e)=>t.measureText(e).fontBoundingBoxAscent||0,Dt=t=>{i.setTransform(x,0,0,x,0,0),i.textBaseline="alphabetic";const e=W?It-118:Et;i.font="700 46px"+bt;const r=qt(i,"0")||41.6,h=46-r-(i.measureText("0").fontBoundingBoxDescent||9.8),l=e+h/2+r,d=String(t),a=i.measureText(d).width;i.font="700 21.16px"+bt;const c=i.measureText("%").width,w=F/2-(a+3+c)/2;i.fillStyle="#E10600",i.fillText("%",w+a+3,l-16.5),i.font="700 46px"+bt,i.fillStyle="#F4F5F7",i.fillText(d,w,l),i.font=Zt;const M=3.74;let v=26;for(const b of $)v+=i.measureText(b).width+M;const o=e+56+(11-11*1.117)/2+(qt(i,"L")||9.96);let u=F/2-v/2;i.fillStyle="#E10600",i.fillRect(u,o-5.35,16,2),u+=26,i.fillStyle="#8d96aa";for(const b of $)i.fillText(b,u,o),u+=i.measureText(b).width+M},jt=t=>1-Math.pow(1-t,3),Qt=(t,e)=>{const r=e>=1?100:Math.min(99,Math.floor(e*100));if(W){r!==R&&(i.setTransform(1,0,0,1,0,0),i.clearRect(0,0,n.width,n.height),Dt(r),R=r,s.postMessage({v:r}));return}const h=e>=1?Mt:Math.min(Mt-1,Math.round(e*Mt));for(;O<h;O++)E[O].t0=Y?t-C:t;if(_<O&&t-E[_].t0>=C){const l=H.getContext("2d");for(;_<O&&t-E[_].t0>=C;_++)Wt(l,E[_])}if(_<O||_!=wt||r!=R){wt=_,i.setTransform(1,0,0,1,0,0),i.drawImage(z,0,0),i.globalAlpha=.3+.4*e,i.drawImage(st,0,0),i.globalAlpha=1,i.drawImage(H,0,0),i.setTransform(...et);for(let l=O-1;l>=0&&t-E[l].t0<C;l--){const d=E[l],a=Math.max(0,(t-d.t0)/C),c=A*(a<.55?1.35*jt(a/.55):1.35-.35*jt((a-.55)/.45));i.fillStyle=pt[d.c],i.beginPath(),i.arc(d.x,d.y,Math.max(.01,c),0,g),i.fill(),i.strokeStyle=pt[d.c],i.globalAlpha=.6*(1-a),i.lineWidth=.45,i.beginPath(),i.arc(d.x,d.y,A*(1+1.6*a),0,g),i.stroke(),i.globalAlpha=1}Dt(r),r!=R&&(R=r,s.postMessage({v:r}))}};let xt=0,ct=0,Gt=0,yt=0;const St=[],Ut=t=>{xt||(xt=ct=t);const e=t-ct;e>50&&(Gt++,yt=Math.max(yt,e),St.length<8&&St.push([Math.round(performance.timeOrigin+ct-P.t0),Math.round(e)]));const r=Math.min(100,e);if(ct=t,$t(t-xt,r),Qt(t,S),S==1&&!it&&(it=t),it&&t-it>(W?65:J)){s.postMessage({end:[Gt,Math.round(yt)],ga:St});return}Z(Ut)};s.onmessage=t=>{const e=t.data;if(e.pz&&!W){W=1,R=-1;for(const r of[z,st,H])r.width=r.height=1}e.s&&Ot(...e.s),e.p&&(mt=Math.max(mt,e.p[0]),At=e.p[1],Bt=e.p[2])},Ot(...P.s),Z(Ut)}const ft=k("bc"),ht={P:dt,rm:Nt,tx:q[0].toUpperCase(),s:[innerWidth,innerHeight,devicePixelRatio||1],t0:performance.timeOrigin};let y=null,D;try{if(!new OffscreenCanvas(1,1).getContext("2d").roundRect||!ft.transferControlToOffscreen)throw 0;y=new Worker(URL.createObjectURL(new Blob(["onmessage=e=>{onmessage=null;("+Ct+")(e.data.c,self,e.data.o)}"],{type:"text/javascript"})));const n=ft.transferControlToOffscreen();y.postMessage({c:n,o:ht},[n]),D=y}catch{y&&y.terminate(),y=null;const s=new MessageChannel;ht.rm=!0,Ct(ft,s.port2,ht),D=s.port1}let Ft=0,at=0;const vt=(n,s)=>{Ft||(Ft=1,window.__bootLoop={gaps:n,worker:!!y,at:s||[]},L.classList.add("d"),setTimeout(()=>{L.remove(),y&&y.terminate()},950))};{const n=k("bpz"),s=()=>{L.classList.add("p"),D.postMessage({pz:1})};n.complete&&n.naturalWidth?s():n.onload=s}D.onmessage=n=>{const s=n.data;s.v!=null&&(k("bn").textContent=s.v,k("bpb").setAttribute("aria-valuenow",s.v)),s.end&&vt(s.end,s.ga)},addEventListener("resize",()=>{innerWidth&&innerHeight&&D.postMessage({s:[innerWidth,innerHeight,devicePixelRatio||1]})});const rt=performance.now();let kt="";const Rt=n=>{if(!L.isConnected){y&&y.terminate();return}const s=window.__stadium&&window.__stadium.renderer;if(!T&&s&&s.info.render.frame>1){X=X||performance.now();const Y=window.__stadium.scene,j=Y&&Y.getObjectByName("earth"),$=window.__stadium.crowdF,J=s.info.render.frame,C=window.__hq;C&&C.ready&&!ot&&(ot=J);const K=window.__stadium.prog||!window.__gfx||ot&&J>ot+2||!C&&window.__bootT&&window.__bootT.hqLayer!=null,Z=performance.now()-X>15e3?"15 s after first frame":$!=null&&J>$+1&&(!j||j.visible||j.userData.loadFailed)&&K?"scene ready":"";Z&&(T=1,N=1,window.__firstFrame=X,Tt(n-rt),console.log("[boot] loader done ("+Z+") t="+Math.round(n)))}!T&&n-rt>25e3&&s&&(T=1,N=1,window.__firstFrame=X||performance.now(),Tt(n-rt),console.warn("[boot] loader done (hard fallback 25 s, frame "+s.info.render.frame+")")),!T&&n-rt>45e3&&L.classList.add("x"),T&&!at&&(at=n),at&&n-at>3e3&&vt([-1,0]);const P=[Math.round(N*1e3)/1e3,Object.keys(window.__bootT||{}).length,T],g=P.join();g!=kt&&(kt=g,D.postMessage({p:P})),requestAnimationFrame(Rt)};window.__boot={err:n=>{k("bm2").textContent=n,L.classList.add("x")}},addEventListener("error",n=>{!T&&n.filename&&/\.js/.test(n.filename)&&window.__boot.err(q[1])}),addEventListener("unhandledrejection",n=>{!T&&!(window.__stadium&&window.__stadium.renderer)&&(console.warn("[boot] unhandled",n.reason),window.__boot.err(q[1]))}),requestAnimationFrame(Rt)})();</script>
 </div>
 <!--/LOADER-->
 <div id="panel"></div>
 <div id="dbg"></div>
-<script>
-// Graphics switch (owner 2026-11-16, HUD rail «Graphics»): per viewer, applied on reload. Off = the app exactly as before, nothing extra fetched.
-// On = the footage look: main.js hq (as ?hq=1) + reel-hq.js and its modules (style D2, as film_v3 --hq). ?reel=1 keeps its own URL switches (hq=1&hqs=)
-// gfx3: three levels. stadium.gfx '0' = Off, 'lite' = Lite, '1' = Full (the old ON value). Nothing stored: Lite everywhere (Damir 2026-11-17: Full ran 11.8 fps on desktop, Lite looks the same).
-// ?gfx=off|lite|full beats the stored choice for this load only (measurement tools). window.__gfx stays true for Lite + Full (reel-hq.js layer).
-window.__gfxLevel = 'off'; if (!/[?&]reel=1(&|$)/.test(location.search)) { let s = (location.search.match(/[?&]gfx=(off|lite|full)(&|$)/) || [])[1]; if (!s) { let v = null; try { v = localStorage.getItem('stadium.gfx'); } catch (e) {}
-  s = v === '1' ? 'full' : v === 'lite' ? 'lite' : v === '0' ? 'off' : 'lite'; } window.__gfxLevel = s; }
-window.__gfx = window.__gfxLevel !== 'off';</script>
-<script>
-// Boot: load three.js from ./vendor/three/, then install the import map and start the app modules in order.
-(async () => {
-  const CDN = ['./vendor/three/'];
-  let base = null;
-  for (let tries = 0; tries < 4 && !base; tries++) {
-    for (const c of CDN) { try { await import(c + 'build/three.module.js'); base = c; break; } catch (e) { /* next CDN */ } }
-    if (!base) await new Promise(r => setTimeout(r, 1200 * (tries + 1)));
-  }
-  if (!base) { __boot.err('No connection. Check your internet and retry. / Нет сети. Проверьте интернет и повторите.'); return; }
-  const m = document.createElement('script'); m.type = 'importmap';
-  m.textContent = JSON.stringify({ imports: { three: base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
-  document.head.append(m);
-  for (const s of ['main', 'join', 'sound', 'tiermap', 'editor']) {
-    const e = document.createElement('script'); e.type = 'module'; e.async = false; e.src = 'js/' + s + '.js?v=e1d37c74'; document.body.append(e);
-  }
-})();
-</script>
+<script>if((()=>{const n="stadium.booting",a=[],e=(location.search.match(/[?&]lite=([01])(&|$)/)||[])[1],c=navigator.userAgent,m="stadium.memLvl",_="stadium.memCap",f=()=>"m1:"+Date.now()+":"+window.__memLvl,l=(t,o)=>{for(const r of a)try{r.setItem(t,o)}catch{}},g=(t,o)=>{const[r,E]=(t.getItem(o)||"").split("@");return Math.abs(Date.now()-E)<7*864e5?Math.min(3,r|0):-1};let d=!1,u=-1,s=-1,i=0,p=0;for(const t of["localStorage","sessionStorage"])try{const o=window[t],r=o.getItem(n);a.push(o),r&&(d=!0),u=Math.max(u,+(/^m1:\d+:([0-2])$/.exec(r)||[0,-1])[1]),s=Math.max(s,g(o,m)),i=Math.max(i,g(o,_))}catch{}u>=0&&(i=Math.max(i,u+1),s=3,l(_,i+"@"+Date.now()),l(m,"3@"+Date.now())),s=s<0?3:Math.max(s,i);const L=matchMedia("(pointer: coarse)").matches||/Android|iPhone|iPad/.test(c),w=/Instagram|FBAN|FBAV|FB_IAB/.test(c);window.__memLite=e?e==="1":L&&(w||d),window.__memLvl=d&&!w?3:s,window.__memTop=d&&!w?3:i,window.__memLiteWhy=e?"url":w?"in-app":d?"crash":"",l(n,f());const h=t=>{for(const o of a)try{o.getItem(n)&&o.setItem(n,t())}catch{}};window.__memHold=t=>{window.__memLvl=t,l(m,t+"@"+Date.now()),h(f)};const x=()=>{clearTimeout(p),p=setTimeout(()=>{for(const t of a)try{t.removeItem(n)}catch{}},8e3)};window.__memArm=()=>{l(n,f()),x()},document.addEventListener("visibilitychange",()=>h(document.hidden?()=>"left":f)),addEventListener("pagehide",()=>h(()=>"left"));const v=()=>{const t=window.__stadium&&window.__stadium.renderer;t&&t.info.render.frame>0?x():requestAnimationFrame(v)};requestAnimationFrame(v)})(),window.__gfxLevel="off",!/[?&]reel=1(&|$)/.test(location.search)){let n=(location.search.match(/[?&]gfx=(off|lite|full)(&|$)/)||[])[1];if(!n){let a=null;try{a=localStorage.getItem("stadium.gfx")}catch{}n=a==="1"?"full":a==="lite"||a==="0"?"lite":(()=>{if(matchMedia("(pointer: coarse)").matches||/Android|iPhone|iPad/.test(navigator.userAgent))return"lite";try{if(localStorage.getItem("stadium.gfxAuto")==="lite")return"lite"}catch{}try{const e=document.createElement("canvas").getContext("webgl"),c=e&&e.getExtension("WEBGL_debug_renderer_info"),m=e?c?e.getParameter(c.UNMASKED_RENDERER_WEBGL):e.getParameter(e.RENDERER):"";if(e?.getExtension("WEBGL_lose_context")?.loseContext(),!e||/swiftshader|llvmpipe|softpipe|software|basic render/i.test(m))return"lite"}catch{return"lite"}return window.__gfxAuto=!0,"full"})()}window.__gfxLevel=n==="full"?"full":"lite"}window.__gfx=window.__gfxLevel!=="off";const preload=n=>{for(const a of n){const e=document.createElement("link");e.rel="modulepreload",e.href=a,document.head.appendChild(e)}},spaceModules=["js/c-BJO253BB.js"],grassModules=["js/c-LRSCRGBF.js"],hqModules=["js/c-EGNIJPDF.js","js/c-3G5N7775.js","js/c-YRKSKYE3.js","js/c-JQDPSL5W.js","js/c-VF6NR2OJ.js"];new URLSearchParams(location.search).get("space")!=="0"&&preload(spaceModules),addEventListener("stadium:ready",()=>{preload(grassModules),window.__gfx&&preload(hqModules)},{once:!0});</script>
+<script type="module" src="js/main.js?v=d0d8707c"></script>   
+<script type="module" src="js/join.js?v=d0d8707c"></script>
+<script type="module" src="js/sound.js?v=d0d8707c"></script>
+<script type="module" src="js/tiermap.js?v=d0d8707c"></script>   
+<script type="module" src="js/editor.js?v=d0d8707c"></script>   
 </body>
 </html>
